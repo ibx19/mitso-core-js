@@ -98,8 +98,30 @@ function getFastestPromise(array) {
  *    });
  *
  */
-function chainPromises(/* array, action */) {
-  throw new Error('Not implemented');
+function chainPromises(array, action) {
+  return new Promise((resolve) => {
+    const results = [];
+    let finished = 0;
+
+    array.forEach((promise, index) => {
+      Promise.resolve(promise)
+        .then((value) => {
+          results[index] = { ok: true, value };
+        })
+        .catch(() => {
+          results[index] = { ok: false };
+        })
+        .finally(() => {
+          finished += 1;
+          if (finished === array.length) {
+            const values = results
+              .filter((item) => item.ok)
+              .map((item) => item.value);
+            resolve(values.reduce(action));
+          }
+        });
+    });
+  });
 }
 
 module.exports = {
