@@ -112,33 +112,94 @@ function fromJSON(proto, json) {
  *  For more examples see unit tests.
  */
 
+const ORDER_ERROR = [
+  'Selector parts should be arranged in the following order: ',
+  'element, id, class, attribute, pseudo-class, pseudo-element',
+].join('');
+
+const DUPLICATE_ERROR = [
+  'Element, id and pseudo-element should not occur ',
+  'more then one time inside the selector',
+].join('');
+
+class Selector {
+  constructor(value = '', order = 0) {
+    this.value = value;
+    this.order = order;
+  }
+
+  checkOrder(nextOrder) {
+    if (this.order > nextOrder) {
+      throw new Error(ORDER_ERROR);
+    }
+    if (this.order === nextOrder && [1, 2, 6].includes(nextOrder)) {
+      throw new Error(DUPLICATE_ERROR);
+    }
+  }
+
+  addPart(part, nextOrder) {
+    this.checkOrder(nextOrder);
+    this.value += part;
+    this.order = nextOrder;
+    return this;
+  }
+
+  element(value) {
+    return this.addPart(value, 1);
+  }
+
+  id(value) {
+    return this.addPart(`#${value}`, 2);
+  }
+
+  class(value) {
+    return this.addPart(`.${value}`, 3);
+  }
+
+  attr(value) {
+    return this.addPart(`[${value}]`, 4);
+  }
+
+  pseudoClass(value) {
+    return this.addPart(`:${value}`, 5);
+  }
+
+  pseudoElement(value) {
+    return this.addPart(`::${value}`, 6);
+  }
+
+  stringify() {
+    return this.value;
+  }
+}
+
 const cssSelectorBuilder = {
-  element(/* value */) {
-    throw new Error('Not implemented');
+  element(value) {
+    return new Selector().element(value);
   },
 
-  id(/* value */) {
-    throw new Error('Not implemented');
+  id(value) {
+    return new Selector().id(value);
   },
 
-  class(/* value */) {
-    throw new Error('Not implemented');
+  class(value) {
+    return new Selector().class(value);
   },
 
-  attr(/* value */) {
-    throw new Error('Not implemented');
+  attr(value) {
+    return new Selector().attr(value);
   },
 
-  pseudoClass(/* value */) {
-    throw new Error('Not implemented');
+  pseudoClass(value) {
+    return new Selector().pseudoClass(value);
   },
 
-  pseudoElement(/* value */) {
-    throw new Error('Not implemented');
+  pseudoElement(value) {
+    return new Selector().pseudoElement(value);
   },
 
-  combine(/* selector1, combinator, selector2 */) {
-    throw new Error('Not implemented');
+  combine(selector1, combinator, selector2) {
+    return new Selector(`${selector1.stringify()} ${combinator} ${selector2.stringify()}`);
   },
 };
 
